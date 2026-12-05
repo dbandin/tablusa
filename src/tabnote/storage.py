@@ -26,11 +26,15 @@ def stamp(path: Path) -> FileStamp:
     return FileStamp(hashlib.sha256(path.read_bytes()).hexdigest())
 
 
-def save(document: Document, path: Path, expected: FileStamp | None = None) -> FileStamp:
-    if expected is not None and path.exists() and stamp(path) != expected:
+def save(
+    document: Document, path: Path, expected: FileStamp | None = None
+) -> FileStamp:
+    if expected is not None and (not path.exists() or stamp(path) != expected):
         raise ExternalModificationError("file changed outside Tabnote")
     mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else None
-    descriptor, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent, text=True)
+    descriptor, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", dir=path.parent, text=True
+    )
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as handle:
             handle.write(serialize(document))

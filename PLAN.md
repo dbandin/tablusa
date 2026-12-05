@@ -8,7 +8,7 @@ Status: active. Complete one increment before starting the next.
 | 1. Build document core | Complete | 2026-10-11 — Added terminal-independent parser/serializer, immutable edit/history operations, atomic storage and focused tests. Verified byte preservation, diagnostics, techniques, aligned room edits, undo/redo, edited save/reload, permissions and external-change protection. TUI remains unimplemented. |
 | 2. Deliver minimum terminal editor | Complete | 2026-10-11 — Added the Textual modal grid, blank/open workflow, token entry, group room edits, save/quit commands, dirty protection, history, reading mode and resize-safe logical cursor. Verified Textual key sequence and resize harness checks plus a live terminal launch. Metadata editing and technique menu remain later work. |
 | 2a. Polish music-forward grid navigation | Complete | 2026-10-11 — Added a styled, non-shifting logical-anchor cursor, active row/group hierarchy, 1-based ASCII column ruler with barline markers, compact feedback and resize-safe viewport follow. Verified with expanded Textual harness checks, `pytest` (9 passed), `ruff check .`, and a pseudo-terminal plain-mode launch. No parser, model, storage, format or keybinding changes. Next increment: practical notation and song structure. |
-| 3. Add practical notation and song structure | Not started | — |
+| 3. Add practical notation and song structure | Complete | 2026-12-05 — Delivered literal techniques/picker, atomic aligned token growth, source-preserving metadata/section forms, whole-group creation, reading/navigation and preservation/history fixes. Verified 38 tests, Ruff and diff checks. Pseudo-terminal grid rendered; injected-key interaction could not be verified (also fails in a minimal upstream Textual app). Next: increment 4 HTML export. |
 | 4. Export a practice sheet | Not started | — |
 | 5. Package usable v0.1 | Not started | — |
 | 6. Optional rhythm | Deferred | Begin after actual transcription sessions. |
@@ -40,10 +40,65 @@ instrument choice is currently the `--instrument` command-line option.
 Verified with the Textual test harness and a live 80-column terminal launch.
 The next increment adds practical notation and song structure.
 
-## 3–5
+## 3. Add practical notation and song structure — complete
 
-Add practical notation/metadata/reading/presentation; then escaped whole-group
-HTML export; then install/run documentation, examples and platform smoke tests.
+1. Repair preservation and read-only guards: retain original UTF-8/newlines,
+   reject mutations of unsupported/legacy files and malformed groups, display
+   diagnostics and handle files without groups.
+2. Share token validation; support literal techniques, Backspace, arrow commits,
+   vertical anchor preservation and atomic aligned growth within 160 columns.
+3. Model metadata and sections with source locations; preserve unknown content;
+   support repeated Note/Source and reversible structure/metadata edits.
+4. Add command-opened metadata/section forms, section creation, whole-group
+   insertion and a technique picker with fret inputs and literal preview.
+5. Add group/section navigation, section/metadata presentation and navigable
+   read mode. Keep logical anchors stable through resizing.
+6. Correct saved-baseline dirty/history behavior and external deletion detection.
+7. Verify core and Textual regression scenarios; update format/keybinding/usage
+   docs. Record delivered behavior, verification and limitations before completion.
+
+Defaults: command-opened forms; prerequisite fixes are part of this increment.
+No destructive section/group management, instrument conversion or rhythm.
+
+Delivered: shared literal-token validation and a keyboard technique picker;
+whole-token replacement with aligned group growth and atomic rejection; typed
+source-aware metadata and sections; command-opened reversible forms; complete
+group/section creation; group/section navigation and scrollable reading with
+metadata/raw content/line diagnostics. Retuning preserves string count and
+relabels valid groups in one action. Preserved CRLF and missing final newlines,
+read-only guards, saved-baseline history, and external-change/deletion detection.
+
+Verification: `python -m pytest -q` (38 passed), `python -m ruff check .`, and
+`git diff --check`. Tests cover original fixtures, all supported techniques,
+chord/bar shifts, overflow/read-only rejection, metadata order and preservation,
+structure edits/history, simulated save failure, modal cancellation and resizing.
+Pseudo-terminal launch rendered the grid, but injected keys were not delivered
+to the app; the same limitation reproduced in a minimal upstream Textual app.
+Human interactive terminal/font/platform checks remain unavailable and are not
+claimed as passed. HTML export remains unimplemented. Next increment: 4.
+
+## 4. Export a practice sheet — not started
+
+1. Add terminal-independent render_html(document) -> str using the structured model.
+2. Render metadata, sections, notes/sources, whole labelled groups and raw content
+   with diagnostics; escape every user-provided value.
+3. Produce standalone HTML with inline CSS, no scripts or external resources;
+   horizontal screen scrolling and landscape printing without split string groups.
+4. Implement :export html PATH without changing native path, dirty state or history;
+   confirm existing-export replacement, reject native-path overwrite, report errors.
+5. Verify escaping, content order, whole groups and failures; record actual browser
+   print-preview checks and unavailable checks honestly.
+
+## 5. Package usable v0.1 — not started
+
+1. Document installation and complete bass/guitar editing, reading, save and export
+   workflows. Expand original examples with sections, repeated groups and metadata.
+2. Build wheel/source distributions with pinned tooling; verify installed tabnote
+   and python -m tabnote entry points in a clean environment.
+3. Run tests/lint and create/edit/save/reopen/export plus narrow-terminal smoke tests.
+4. Record platform/terminal coverage and unavailable manual checks; keep optional
+   fonts optional and rhythm deferred.
+5. Advance to 0.1.0 only after release checks pass; record delivery and limitations.
 
 ## 6. Optional rhythm
 

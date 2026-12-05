@@ -17,7 +17,7 @@ def test_modal_edit_save_and_read_mode(tmp_path: Path) -> None:
             assert app.document.dirty
             assert app.document.groups[0].rows[0].startswith("12")
             await pilot.resize_terminal(50, 12)
-            assert app.column == 1
+            assert app.column == 3
             await pilot.press("colon", "w", "enter")
             assert path.exists()
             assert not app.document.dirty
