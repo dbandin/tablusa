@@ -9,7 +9,7 @@ Status: active. Complete one increment before starting the next.
 | 2. Deliver minimum terminal editor | Complete | 2026-10-11 — Added the Textual modal grid, blank/open workflow, token entry, group room edits, save/quit commands, dirty protection, history, reading mode and resize-safe logical cursor. Verified Textual key sequence and resize harness checks plus a live terminal launch. Metadata editing and technique menu remain later work. |
 | 2a. Polish music-forward grid navigation | Complete | 2026-10-11 — Added a styled, non-shifting logical-anchor cursor, active row/group hierarchy, 1-based ASCII column ruler with barline markers, compact feedback and resize-safe viewport follow. Verified with expanded Textual harness checks, `pytest` (9 passed), `ruff check .`, and a pseudo-terminal plain-mode launch. No parser, model, storage, format or keybinding changes. Next increment: practical notation and song structure. |
 | 3. Add practical notation and song structure | Complete | 2026-12-05 — Delivered literal techniques/picker, atomic aligned token growth, source-preserving metadata/section forms, whole-group creation, reading/navigation and preservation/history fixes. Verified 38 tests, Ruff and diff checks. Pseudo-terminal grid rendered; injected-key interaction could not be verified (also fails in a minimal upstream Textual app). Next: increment 4 HTML export. |
-| 4. Export a practice sheet | Not started | — |
+| 4. Export a practice sheet | Complete | 2026-12-05 — Added independent escaped HTML rendering, source-order content/diagnostics, landscape whole-group printing and guarded atomic export with replacement confirmation. Verified 43 tests, Ruff, diff checks and Chromium PDF pagination. Interactive print-preview and physical printing remain unverified. Next: increment 5 packaging. |
 | 5. Package usable v0.1 | Not started | — |
 | 6. Optional rhythm | Deferred | Begin after actual transcription sessions. |
 
@@ -77,7 +77,7 @@ to the app; the same limitation reproduced in a minimal upstream Textual app.
 Human interactive terminal/font/platform checks remain unavailable and are not
 claimed as passed. HTML export remains unimplemented. Next increment: 4.
 
-## 4. Export a practice sheet — not started
+## 4. Export a practice sheet — complete
 
 1. Add terminal-independent render_html(document) -> str using the structured model.
 2. Render metadata, sections, notes/sources, whole labelled groups and raw content
@@ -88,6 +88,27 @@ claimed as passed. HTML export remains unimplemented. Next increment: 4.
    confirm existing-export replacement, reject native-path overwrite, report errors.
 5. Verify escaping, content order, whole groups and failures; record actual browser
    print-preview checks and unavailable checks honestly.
+
+Delivered: pure `render_html(document) -> str`, source-order metadata/sections,
+repeated notes/sources, current labelled groups, raw content and diagnostics with
+all dynamic text escaped. Standalone inline CSS provides screen scrolling and
+landscape printing with whole-group page-break avoidance. `:export html PATH`
+supports spaces, cancel-first replacement confirmation, native-path/alias guards,
+destination rechecks, atomic output and preserved permissions. Success, cancel
+and failure leave native state and history unchanged. Usage/help docs updated.
+
+Verification: `python -m pytest -q` (43 passed), `python -m ruff check .` and
+`git diff --check`. New tests cover both original fixtures, current edits,
+escaping/order, malformed/raw documents, overwrite/cancel, alias protection,
+external destination changes, failed replacement/cleanup, missing directories,
+modal key isolation and resizing. Chromium 155 headless printing produced a
+landscape Letter PDF. A 25-group guitar sheet printed across four pages with
+5/8/8/4 complete groups; extracted rows retained all 160 notation columns.
+Interactive browser print-preview, physical printing and other browsers remain
+unverified. Browser print overrides or oversized malformed groups can exceed
+page constraints. Destination checks do not provide filesystem locking against
+concurrent changes after the final check. Next increment: 5; no release packaging
+or version change in this increment.
 
 ## 5. Package usable v0.1 — not started
 

@@ -34,6 +34,7 @@ when needed; an overflow, split token or bar crossing rejects the whole edit.
 | :section new | Append a named section and one complete blank group |
 | :group add | Append a blank group to the active section |
 | :view | Read mode |
+| :export html PATH | Export current content as a standalone HTML practice sheet |
 | :help | Key/command reminder |
 
 Forms use Tab/Shift-Tab to move focus, Ctrl-S or Apply to accept, and Escape or
@@ -50,5 +51,13 @@ source content and diagnostics. PageUp/PageDown and brackets select groups and
 sections. Escape returns to Normal. Editing keys have no effect in Read mode.
 Escape also closes the command input. Commands never invoke a shell.
 
-HTML export (`:export html PATH`) is planned for increment 4 and is not yet
-implemented. Destructive section/group management and rhythm are deferred.
+HTML export includes unsaved edits, read-only content and line diagnostics.
+Paths may contain spaces; no shell quoting is required. Existing exports open a
+Cancel/Replace dialog with Cancel focused; Tab selects Replace, Enter activates
+the focused button, and Escape cancels. Export cannot overwrite the active native
+path, including symlink/hard-link aliases. A changed destination requires retrying
+the command. Errors leave the document and existing export unchanged.
+Export never changes the native path, dirty state or history. Missing destination
+directories are not created. Open the resulting file manually in a browser;
+landscape print styling keeps complete groups together on ordinary pages.
+Destructive section/group management and rhythm are deferred.

@@ -4,8 +4,8 @@ Tabnote is an in-progress terminal editor for durable personal guitar and bass
 tabs. It uses Python 3.11+ and Textual, with independent native `.tab` files and
 no network features. The format is specified in `SPEC.md` and `docs/format.md`.
 
-The document core and minimum terminal editor are available. Practical notation
-menus, metadata editing and HTML export are still planned increments.
+The terminal editor, practical notation menus, metadata editing and standalone
+HTML practice-sheet export are available. Release packaging remains planned.
 
 ## Dev env and usage
 
@@ -47,8 +47,23 @@ Malformed groups and unsupported formats are read-only and show diagnostics.
 Unknown source content is preserved. Plain terminal fonts are sufficient.
 Original bass/guitar examples live in `tests/fixtures/`.
 
-Practical notation and song structure are implemented. HTML practice-sheet
-export is the next increment; release packaging and platform checks follow it.
+Export the current document, including unsaved edits, with:
+
+```text
+:export html practice sheet.html
+```
+
+Paths may contain spaces. Existing exports require confirmation (Cancel is the
+default; Escape cancels). The active native file cannot be overwritten by export.
+Export leaves the native path, dirty state and undo/redo history unchanged; failures
+appear in the status line. Destination directories must already exist.
+
+Open the HTML in a browser to read or print it. It contains inline styling, no
+scripts or external resources, escaped metadata/raw content and diagnostics.
+Screen notation scrolls horizontally; print styling requests landscape pages and
+keeps each complete string group together. Sources remain plain text. Browser
+print settings can override the layout; oversized malformed groups may not fit
+on a page. Release packaging and platform checks are the next increment.
 
 ## Screenshots
 

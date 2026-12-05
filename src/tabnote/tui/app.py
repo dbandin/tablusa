@@ -21,10 +21,12 @@ from ..editing import (
     editable_group,
 )
 from ..format import new_document, parse
+from ..export import render_html
 from ..model import Document, StringGroup
 from ..structure import add_group, add_section, metadata_text, update_metadata
 from ..tokens import TOKEN_RUN
-from .forms import MetadataForm, TechniqueForm
+from .forms import ExportConfirmation, MetadataForm, TechniqueForm
+from ..storage import inspect_export, write_export
 from ..storage import ExternalModificationError, FileStamp, save, stamp
 
 _TOKEN_RUN = TOKEN_RUN
@@ -471,6 +473,8 @@ class TabnoteApp(App[None]):
                 self.refresh_view("saved")
             except (OSError, ExternalModificationError) as error:
                 self.refresh_view(f"save failed: {error}")
+        elif name == "export":
+            self._export_command(argument)
         elif name == "metadata":
             if not self.document.editable:
                 self.refresh_view("document is read-only")
@@ -539,10 +543,39 @@ class TabnoteApp(App[None]):
             self.refresh_view("Escape returns to Normal")
         elif name == "help":
             self.refresh_view(
-                "i edit; t technique; PgUp/PgDn groups; [/] sections; :metadata :section :section new :group add :view :w :q; Escape cancels"
+                "i edit; t technique; PgUp/PgDn groups; [/] sections; :metadata :section :section new :group add :view :export html PATH :w :q; Escape cancels"
             )
         else:
             self.refresh_view(f"unknown command: {command}")
+
+    def _export_command(self, argument: str | None) -> None:
+        parts = (argument or "").split(maxsplit=1)
+        if len(parts) != 2 or parts[0] != "html":
+            self.refresh_view("usage: :export html PATH")
+            return
+        target = Path(parts[1])
+        try:
+            expected = inspect_export(target, self.path)
+            html = render_html(self.document)
+        except (OSError, ValueError, RuntimeError) as error:
+            self.refresh_view(f"export failed: {error}")
+            return
+
+        def finish(confirmed: bool) -> None:
+            if not confirmed:
+                self.refresh_view("export cancelled")
+                return
+            try:
+                write_export(html, target, self.path, expected)
+            except (OSError, ValueError, RuntimeError) as error:
+                self.refresh_view(f"export failed: {error}")
+            else:
+                self.refresh_view(f"exported {target}")
+
+        if expected.identity is not None:
+            self.push_screen(ExportConfirmation(str(target)), finish)
+        else:
+            finish(True)
 
     def _section_index(self, group_index: int) -> int | None:
         return next(

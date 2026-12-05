@@ -150,3 +150,34 @@ class TechniqueForm(ModalScreen[str | None]):
             self.action_accept()
         else:
             self.action_cancel()
+
+
+class ExportConfirmation(ModalScreen[bool]):
+    """Explicit, cancel-first replacement of an existing practice sheet."""
+
+    BINDINGS = [("escape", "cancel", "Cancel")]
+    DEFAULT_CSS = """
+    ExportConfirmation { align: center middle; }
+    ExportConfirmation > VerticalScroll { width: 90%; height: auto; max-height: 90%; border: round $accent; background: $surface; padding: 1; }
+    ExportConfirmation Horizontal { height: 3; }
+    """
+
+    def __init__(self, path: str) -> None:
+        super().__init__()
+        self.destination = path
+
+    def compose(self) -> ComposeResult:
+        with VerticalScroll():
+            yield Static(f"Replace existing HTML export?\n{self.destination}", markup=False)
+            with Horizontal():
+                yield Button("Cancel", id="cancel")
+                yield Button("Replace", id="replace", variant="warning")
+
+    def on_mount(self) -> None:
+        self.query_one("#cancel", Button).focus()
+
+    def action_cancel(self) -> None:
+        self.dismiss(False)
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        self.dismiss(event.button.id == "replace")
