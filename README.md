@@ -23,9 +23,10 @@ Open an existing tab or create a blank bass tab:
 
 ```bash
 tabnote --instrument (guitar|bass) song.tab
-```
 
 tabnote song.tab
+
+
 # For a new guitar document:
 tabnote --instrument guitar guitar.tab
 # The module entry point also works:
